@@ -1,0 +1,13 @@
+{
+  "name": "Lumi LDK",
+  "short_name": "Lumi",
+  "description": "Program Lumi the robot: arrows, logic, sums, memory and English.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fdf9ff",
+  "theme_color": "#b388ff",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

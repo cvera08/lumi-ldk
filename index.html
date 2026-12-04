@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Lumi LDK</title>
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#b388ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lumi">
+
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+
+<div class="confetti-layer" id="confetti"></div>
+
+<div class="app">
+
+  <header class="topbar">
+    <button id="btnBack" class="btn-back hidden" aria-label="Back">←</button>
+    <h1 class="brand" id="brand">🤖 Lumi</h1>
+    <div class="top-actions">
+      <button id="btnSound" class="btn-round" aria-label="Sounds">🔊</button>
+      <button id="btnVoice" class="btn-round" aria-label="Voice">🗣️</button>
+    </div>
+  </header>
+
+  <!-- ================= HOME ================= -->
+  <section id="screen-home" class="screen">
+    <div class="hero">
+      <div class="hero-robot" id="heroRobot"></div>
+      <div class="bubble" id="heroBubble">Hi! I'm Lumi. Help me find my way!</div>
+    </div>
+
+    <div class="world-list" id="worldList"></div>
+
+    <button class="card card-diploma hidden" id="btnDiploma">
+      <span class="card-icon">🎓</span>
+      <span class="card-title">Your diploma!</span>
+      <span class="card-sub">Congratulations! ¡Felicitaciones!</span>
+    </button>
+
+    <div class="home-tools">
+      <button class="btn-soft" id="btnWardrobe">🎨 Dress up Lumi</button>
+    </div>
+
+    <details class="grownups">
+      <summary>Para grandes 👨‍👧</summary>
+      <p>Lumi es un juego de programación: ella arma el camino con flechas y recién después lo ejecuta.
+        Practica concentración (planificar antes de probar), lógica, sumas, memoria e inglés.
+        Todo el juego está en inglés a propósito, con el vocabulario de primero. 🔊 lee todo en voz alta.</p>
+      <p>Las ⭐ son: ganar · ganar en 1 o 2 intentos · usar un programa cortito. No hay tiempo, ni vidas, ni castigos.</p>
+      <p class="muted">Todo se guarda en este dispositivo. Build <span id="buildNo"></span>.</p>
+      <button class="btn-danger" id="btnReset">Borrar el progreso</button>
+    </details>
+  </section>
+
+  <!-- ================= WORLD ================= -->
+  <section id="screen-world" class="screen hidden">
+    <div class="world-head">
+      <span class="world-head-icon" id="worldIcon"></span>
+      <div>
+        <h2 id="worldName"></h2>
+        <p class="muted" id="worldSkill"></p>
+      </div>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+  </section>
+
+  <!-- ================= PLAY ================= -->
+  <section id="screen-play" class="screen hidden">
+    <div class="goal" id="goal">
+      <button class="btn-say" id="btnSay" aria-label="Listen">🔊</button>
+      <div class="goal-text" id="goalText"></div>
+      <div class="goal-meter hidden" id="goalMeter"></div>
+    </div>
+
+    <div class="board-wrap" id="boardWrap">
+      <div class="board" id="board"></div>
+      <div class="memory-cover hidden" id="memoryCover">
+        <button class="btn-big" id="btnReady">👀 I remember! Hide!</button>
+      </div>
+    </div>
+
+    <p class="coach" id="coach"></p>
+
+    <div class="program-head">
+      <span class="program-title">My program</span>
+      <span class="program-count" id="programCount"></span>
+    </div>
+    <div class="program" id="program"></div>
+
+    <div class="block-tools hidden" id="blockTools">
+      <button class="btn-tool" id="btnMinus" aria-label="Less">−</button>
+      <span class="repeat-label" id="repeatLabel"></span>
+      <button class="btn-tool" id="btnPlus" aria-label="More">+</button>
+      <button class="btn-tool btn-tool-del" id="btnDelBlock">🗑️ delete</button>
+    </div>
+
+    <div class="palette" id="palette">
+      <button class="arrow arrow-U" data-dir="U"><b>↑</b><small>up</small></button>
+      <button class="arrow arrow-L" data-dir="L"><b>←</b><small>left</small></button>
+      <button class="arrow arrow-D" data-dir="D"><b>↓</b><small>down</small></button>
+      <button class="arrow arrow-R" data-dir="R"><b>→</b><small>right</small></button>
+    </div>
+
+    <div class="actions">
+      <button class="btn-soft" id="btnHint">💡 Help</button>
+      <button class="btn-soft" id="btnPeek">👀 Peek</button>
+      <button class="btn-soft" id="btnUndo" aria-label="Undo">⌫</button>
+      <button class="btn-soft" id="btnClear" aria-label="Clear">🗑️</button>
+      <button class="btn-go" id="btnGo">▶ Go!</button>
+    </div>
+  </section>
+
+  <!-- ================= WARDROBE ================= -->
+  <section id="screen-wardrobe" class="screen hidden">
+    <div class="wardrobe-robot" id="wardrobeRobot"></div>
+    <h3>Color</h3>
+    <div class="swatches" id="swatches"></div>
+    <h3>Things</h3>
+    <div class="acc-list" id="accList"></div>
+    <p class="muted center">Finish a world to get a new thing! ✨</p>
+  </section>
+
+  <!-- ================= DIPLOMA ================= -->
+  <section id="screen-diploma" class="screen hidden">
+    <div class="diploma" id="diploma">
+      <div class="diploma-stars">⭐ ⭐ ⭐</div>
+      <h2>Congratulations!</h2>
+      <p class="diploma-es">¡Felicitaciones!</p>
+      <div class="diploma-robot" id="diplomaRobot"></div>
+      <p>This diploma goes to</p>
+      <input class="diploma-name" id="diplomaName" maxlength="24" placeholder="your name" autocomplete="off">
+      <p class="diploma-title">⭐ Super Programmer 2026 ⭐</p>
+      <p>for helping Lumi through all six worlds<br>and for a wonderful school year.</p>
+      <p class="diploma-total" id="diplomaTotal"></p>
+      <p class="muted" id="diplomaDate"></p>
+    </div>
+    <div class="center"><button class="btn-soft" id="btnPrint">🖨️ Print</button></div>
+  </section>
+
+</div>
+
+<!-- ================= WIN ================= -->
+<div class="overlay hidden" id="winOverlay">
+  <div class="win-card">
+    <div class="win-robot" id="winRobot"></div>
+    <h2 id="winTitle">Well done!</h2>
+    <div class="win-stars" id="winStars"></div>
+    <ul class="win-why" id="winWhy"></ul>
+    <p class="win-extra" id="winExtra"></p>
+    <div class="win-actions">
+      <button class="btn-soft" id="btnAgain">↺ Again</button>
+      <button class="btn-go" id="btnNext">Next ▶</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/content.js?v=1"></script>
+<script src="js/engine.js?v=1"></script>
+<script src="js/robot.js?v=1"></script>
+<script src="js/audio.js?v=1"></script>
+<script src="js/storage.js?v=1"></script>
+<script src="js/confetti.js?v=1"></script>
+<script src="js/ui.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+</body>
+</html>
