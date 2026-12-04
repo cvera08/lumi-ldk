@@ -127,6 +127,12 @@ check('one star: many tries and a long program', E.stars(W[0].levels[0], W[0], 5
 
 check('number words', LUMI.numberWord(7) === 'seven' && LUMI.numberWord(20) === 'twenty');
 check('robot svg draws', /<svg/.test(LUMI.robotSVG('#fff')));
+var places = LUMI.ACCESSORIES.filter(function (a) { return a.at; }).map(function (a) { return a.at; });
+check('every accessory has its own place, so they stack', places.every(function (p, i) { return places.indexOf(p) === i; }) &&
+  places.length === LUMI.ACCESSORIES.length - 1);
+var both = LUMI.robotHTML('pink', ['bow', 'flower', 'nope'], '');
+check('Lumi can wear two things at once', /at-head-left/.test(both) && /at-head-right/.test(both) && (both.match(/robot-acc/g) || []).length === 2);
+check('robotHTML still takes a single id', /at-top/.test(LUMI.robotHTML('pink', 'crown', '')));
 check('one accessory per world', W.every(function (w, i) {
   return LUMI.ACCESSORIES.some(function (a) { return a.world === i + 1; });
 }));

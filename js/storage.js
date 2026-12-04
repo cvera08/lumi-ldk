@@ -26,13 +26,22 @@
     }
   }
 
-  var DEFAULTS = { sound: true, voice: true, color: 'purple', acc: 'none', name: '', tipsSeen: {} };
+  var DEFAULTS = { sound: true, voice: true, color: 'purple', acc: [], name: '', tipsSeen: {} };
+
+  /** `acc` used to be one id ('bow'); now it is a list. Keep only real, wearable ids. */
+  function normalizeAcc(acc) {
+    var known = (LUMI.ACCESSORIES || []).map(function (a) { return a.id; });
+    return [].concat(acc || []).filter(function (id, i, all) {
+      return id !== 'none' && known.indexOf(id) >= 0 && all.indexOf(id) === i;
+    });
+  }
 
   LUMI.storage = {
     getSettings: function () {
       var saved = read('settings', {}) || {};
       var out = {};
       Object.keys(DEFAULTS).forEach(function (k) { out[k] = saved[k] === undefined ? DEFAULTS[k] : saved[k]; });
+      out.acc = normalizeAcc(out.acc);
       return out;
     },
 
@@ -62,7 +71,7 @@
     reset: function () {
       write('stars', {});
       var s = this.getSettings();
-      write('settings', { sound: s.sound, voice: s.voice, color: s.color, acc: 'none', name: s.name, tipsSeen: {} });
+      write('settings', { sound: s.sound, voice: s.voice, color: s.color, acc: [], name: s.name, tipsSeen: {} });
     }
   };
 

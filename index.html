@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lumi">
 
-<link rel="stylesheet" href="styles.css?v=1">
+<link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
 
@@ -89,18 +89,18 @@
 
     <p class="coach" id="coach"></p>
 
+    <!-- The block tools live in the same row as the title, so selecting a
+         block never pushes the arrows down the screen. -->
     <div class="program-head">
-      <span class="program-title">My program</span>
-      <span class="program-count" id="programCount"></span>
+      <span class="program-title" id="programTitle">My program <span class="program-count" id="programCount"></span></span>
+      <div class="block-tools hidden" id="blockTools">
+        <button class="btn-tool" id="btnMinus" aria-label="Less">−</button>
+        <span class="repeat-label" id="repeatLabel"></span>
+        <button class="btn-tool" id="btnPlus" aria-label="More">+</button>
+        <button class="btn-tool btn-tool-del" id="btnDelBlock" aria-label="Delete">🗑️</button>
+      </div>
     </div>
     <div class="program" id="program"></div>
-
-    <div class="block-tools hidden" id="blockTools">
-      <button class="btn-tool" id="btnMinus" aria-label="Less">−</button>
-      <span class="repeat-label" id="repeatLabel"></span>
-      <button class="btn-tool" id="btnPlus" aria-label="More">+</button>
-      <button class="btn-tool btn-tool-del" id="btnDelBlock">🗑️ delete</button>
-    </div>
 
     <div class="palette" id="palette">
       <button class="arrow arrow-U" data-dir="U"><b>↑</b><small>up</small></button>
@@ -125,7 +125,7 @@
     <div class="swatches" id="swatches"></div>
     <h3>Things</h3>
     <div class="acc-list" id="accList"></div>
-    <p class="muted center">Finish a world to get a new thing! ✨</p>
+    <p class="muted center">Lumi can wear many things! Finish a world to get a new one. ✨</p>
   </section>
 
   <!-- ================= DIPLOMA ================= -->
@@ -162,13 +162,13 @@
   </div>
 </div>
 
-<script src="js/content.js?v=1"></script>
-<script src="js/engine.js?v=1"></script>
-<script src="js/robot.js?v=1"></script>
-<script src="js/audio.js?v=1"></script>
-<script src="js/storage.js?v=1"></script>
-<script src="js/confetti.js?v=1"></script>
-<script src="js/ui.js?v=1"></script>
-<script src="js/main.js?v=1"></script>
+<script src="js/content.js?v=2"></script>
+<script src="js/engine.js?v=2"></script>
+<script src="js/robot.js?v=2"></script>
+<script src="js/audio.js?v=2"></script>
+<script src="js/storage.js?v=2"></script>
+<script src="js/confetti.js?v=2"></script>
+<script src="js/ui.js?v=2"></script>
+<script src="js/main.js?v=2"></script>
 </body>
 </html>

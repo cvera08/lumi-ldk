@@ -51,7 +51,7 @@ Same brief as memory-ldk: **maximum engagement, minimum distraction.**
 - **Help that still teaches.** 💡 shows the path as numbered dots; she still has
   to turn dots into arrows and count them.
 - **A natural stopping point.** Each world ends with a reward for Lumi
-  (a bow, a flower, headphones, a star, sunglasses, a crown) and a gentle
+  (a bow, a flower, a scarf, a backpack, sunglasses, a crown — they stack, so she can wear them all at once) and a gentle
   "Time for a little rest? 🔋". Rewards are cosmetic only.
 - **A diploma at the end** — *Super Programmer 2026*, printable, with her name.
 

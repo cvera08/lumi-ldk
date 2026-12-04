@@ -150,11 +150,14 @@
     S.hiddenItems = false;
     S.peeks = 2;
     show('play');
-    renderBoard();
-    resetRunState();
+    /* Everything around the board first: the board takes whatever height is left. */
+    S.fruitsLeft = S.map.fruits; S.sum = 0; S.found = 0;
     renderGoal();
     renderProgram();
     renderControls();
+    setCoach(li === 0 && !S.lookPhase ? '💬 ' + S.world.tip : '');
+    renderBoard();
+    resetRunState();
 
     var g = goalSentence();
     if (S.lookPhase) {
@@ -166,15 +169,24 @@
     }
   }
 
+  /**
+   * As big as fits: never wider than the screen, and never so tall that the
+   * arrows fall below the fold (an iPhone SE has very little height).
+   */
   function cellSize() {
     var wrap = $('boardWrap');
-    var avail = Math.min(wrap.clientWidth || 340, 520);
-    return Math.max(30, Math.min(64, Math.floor(avail / S.map.w)));
+    var byWidth = Math.floor(Math.min(wrap.clientWidth || 340, 520) / S.map.w);
+    var board = $('board');
+    board.style.height = '0px';
+    var others = $('screen-play').offsetHeight + document.querySelector('.topbar').offsetHeight + 28;
+    var byHeight = Math.floor((window.innerHeight - others) / S.map.h);
+    return Math.max(28, Math.min(64, byWidth, byHeight));
   }
 
   function renderBoard() {
     var board = $('board');
     var map = S.map, level = S.level, world = S.world;
+    board.innerHTML = '';
     S.cell = cellSize();
     board.style.setProperty('--cell', S.cell + 'px');
     board.style.width = (S.cell * map.w) + 'px';
@@ -330,13 +342,14 @@
   function renderBlockTools() {
     var show = S.selected >= 0 && editable();
     $('blockTools').classList.toggle('hidden', !show);
+    $('programTitle').classList.toggle('hidden', show);
     if (!show) return;
     var b = S.program[S.selected];
     var rep = S.world.repeat;
     $('btnMinus').classList.toggle('hidden', !rep);
     $('btnPlus').classList.toggle('hidden', !rep);
     $('repeatLabel').classList.toggle('hidden', !rep);
-    $('repeatLabel').innerHTML = LUMI.DIRS[b.d].arrow + ' ×' + b.n + ' <small>' + LUMI.numberWord(b.n) + '</small>';
+    $('repeatLabel').innerHTML = '×' + b.n + ' <small>' + LUMI.numberWord(b.n) + '</small>';
   }
 
   function renderControls() {
@@ -664,16 +677,24 @@
     });
     var al = $('accList');
     al.innerHTML = '';
+    var wearing = S.settings.acc;
     LUMI.ACCESSORIES.forEach(function (a) {
       var open = accUnlocked(a) || UNLOCK_ALL;
+      var on = a.id === 'none' ? !wearing.length : wearing.indexOf(a.id) >= 0;
       var b = document.createElement('button');
-      b.className = 'acc' + (S.settings.acc === a.id ? ' selected' : '') + (open ? '' : ' locked');
-      b.innerHTML = '<span class="acc-emoji">' + (open ? (a.emoji || '🚫') : '🔒') + '</span><span>' +
+      b.className = 'acc' + (on ? ' selected' : '') + (open ? '' : ' locked');
+      b.innerHTML = (on ? '<span class="acc-check">✓</span>' : '') +
+        '<span class="acc-emoji">' + (open ? (a.emoji || '🚫') : '🔒') + '</span><span>' +
         (open ? a.word : 'World ' + a.world) + '</span>';
       b.addEventListener('click', function () {
         if (!open) { A.nope(); A.speak('Finish world ' + LUMI.numberWord(a.world) + '!'); return; }
-        S.settings = ST.saveSettings({ acc: a.id });
-        A.tap(); A.speak(a.word);
+        var next;
+        if (a.id === 'none') next = [];
+        else if (on) next = wearing.filter(function (id) { return id !== a.id; });
+        else next = wearing.concat(a.id);
+        S.settings = ST.saveSettings({ acc: next });
+        A.tap();
+        if (a.id === 'none' || !on) A.speak(a.word);
         renderWardrobe();
       });
       al.appendChild(b);
@@ -683,7 +704,7 @@
   /* ---------------- diploma ---------------- */
 
   function renderDiploma() {
-    $('diplomaRobot').innerHTML = LUMI.robotHTML(S.settings.color, 'crown', 'big happy');
+    $('diplomaRobot').innerHTML = LUMI.robotHTML(S.settings.color, S.settings.acc.concat('crown'), 'big happy');
     $('diplomaName').value = S.settings.name || '';
     var total = LUMI.WORLDS.reduce(function (sum, w, i) { return sum + worldStars(i); }, 0);
     var max = LUMI.WORLDS.reduce(function (sum, w) { return sum + w.levels.length * 3; }, 0);

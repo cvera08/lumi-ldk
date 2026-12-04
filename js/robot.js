@@ -42,14 +42,14 @@
       '</svg>';
   };
 
-  /** A full Lumi (drawing + accessory) to drop into any container. */
-  LUMI.robotHTML = function (colorId, accId, extraClass) {
+  /** A full Lumi (drawing + everything she is wearing) to drop into any container. */
+  LUMI.robotHTML = function (colorId, accIds, extraClass) {
     var color = LUMI.COLORS.filter(function (c) { return c.id === colorId; })[0] || LUMI.COLORS[0];
-    var acc = LUMI.ACCESSORIES.filter(function (a) { return a.id === accId; })[0];
-    return '<div class="robot ' + (extraClass || '') + '">' +
-      LUMI.robotSVG(color.hex) +
-      (acc && acc.emoji ? '<span class="robot-acc acc-' + acc.id + '">' + acc.emoji + '</span>' : '') +
-      '</div>';
+    var wearing = [].concat(accIds || []);
+    var extras = LUMI.ACCESSORIES.filter(function (a) { return a.emoji && wearing.indexOf(a.id) >= 0; })
+      .map(function (a) { return '<span class="robot-acc at-' + a.at + '">' + a.emoji + '</span>'; })
+      .join('');
+    return '<div class="robot ' + (extraClass || '') + '">' + LUMI.robotSVG(color.hex) + extras + '</div>';
   };
 
 })(window.LUMI = window.LUMI || {});

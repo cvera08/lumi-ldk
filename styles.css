@@ -441,37 +441,37 @@ button:disabled { opacity: .4; cursor: default; }
 .robot.jump { animation: hop .5s ease-in-out; }
 @keyframes hop { 50% { transform: translateY(-14%); } }
 
+/* Accessories stack: each has its own place, sized from Lumi's own width
+   (cqw), so they look the same on the board and in the wardrobe. */
+.robot { container-type: inline-size; }
 .robot-acc {
   position: absolute;
-  font-size: 34%;
   line-height: 1;
   pointer-events: none;
+  font-size: 26cqw;
+  transform: translate(-50%, -50%);
 }
-.robot-acc { left: 62%; top: 6%; transform: rotate(18deg); }
-.robot .acc-crown { left: 33%; top: -8%; transform: none; font-size: 36%; }
-.robot .acc-phones { left: 28%; top: 2%; font-size: 46%; transform: none; }
-.robot .acc-glasses { left: 25%; top: 29%; font-size: 50%; transform: none; }
-.robot .acc-star { left: 66%; top: 0; }
-.bot .robot-acc { font-size: calc(var(--cell) * .3); }
-.bot .acc-crown { font-size: calc(var(--cell) * .32); }
-.bot .acc-phones { font-size: calc(var(--cell) * .42); }
-.bot .acc-glasses { font-size: calc(var(--cell) * .46); }
-.big .robot-acc { font-size: 36px; }
-.big.robot .acc-crown { font-size: 38px; }
-.big.robot .acc-phones { font-size: 52px; }
-.big.robot .acc-glasses { font-size: 54px; }
+.at-head-left  { left: 17%; top: 22%; transform: translate(-50%, -50%) rotate(-22deg); }
+.at-head-right { left: 83%; top: 22%; transform: translate(-50%, -50%) rotate(20deg); }
+.at-top        { left: 50%; top: 9%; font-size: 30cqw; }
+.at-face       { left: 50%; top: 44%; font-size: 44cqw; }
+.at-neck       { left: 50%; top: 79%; font-size: 30cqw; }
+.at-side       { left: 90%; top: 74%; font-size: 26cqw; }
 
 /* ---------------- program ---------------- */
 
 .program-head {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  height: 44px;
   font-size: 14px;
   font-weight: 700;
   color: var(--muted);
   padding: 0 4px;
 }
+.program-head .block-tools { margin: 0 auto; }
+.program-count { margin-left: 6px; }
 .program-count.flash { animation: flash .6s; color: var(--pink); }
 @keyframes flash { 30% { transform: scale(1.4); } }
 
@@ -526,20 +526,20 @@ button:disabled { opacity: .4; cursor: default; }
   justify-content: center;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  color: var(--text);
 }
 .btn-tool {
   min-width: 48px;
-  height: 44px;
+  height: 40px;
   border-radius: 14px;
   border: 2px solid var(--border);
   background: #fff;
   font-size: 22px;
   font-weight: 900;
 }
-.btn-tool-del { font-size: 15px; font-weight: 700; padding: 0 12px; }
-.repeat-label { font-size: 22px; font-weight: 900; min-width: 90px; text-align: center; }
-.repeat-label small { display: block; font-size: 13px; color: var(--muted); }
+.btn-tool-del { font-size: 18px; }
+.repeat-label { font-size: 20px; font-weight: 900; min-width: 70px; text-align: center; line-height: 1.05; }
+.repeat-label small { display: block; font-size: 12px; color: var(--muted); }
 
 /* ---------------- palette ---------------- */
 
@@ -646,7 +646,20 @@ button:disabled { opacity: .4; cursor: default; }
 }
 .swatch i { width: 36px; height: 36px; border-radius: 50%; display: block; }
 .swatch.selected, .acc.selected { border-color: var(--purple); box-shadow: 0 0 0 2px var(--purple); }
+.acc { position: relative; }
 .acc-emoji { font-size: 30px; }
+.acc-check {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--purple);
+  color: #fff;
+  font-size: 13px;
+  line-height: 22px;
+}
 .acc.locked { opacity: .5; }
 
 /* ---------------- diploma ---------------- */
@@ -698,6 +711,31 @@ button:disabled { opacity: .4; cursor: default; }
   .arrow b { font-size: 28px; }
   .actions .btn-soft { padding: 8px 9px; font-size: 14px; }
   .btn-go { font-size: 19px; }
+}
+
+/* Short phones (iPhone SE and friends): tighten everything around the
+   board so the arrows stay on screen. */
+@media (max-height: 740px) {
+  .app { padding-top: max(6px, env(safe-area-inset-top)); }
+  .topbar { min-height: 40px; margin-bottom: 4px; }
+  .btn-back, .btn-round { width: 38px; height: 38px; font-size: 17px; }
+  .brand { font-size: 20px; }
+  .goal { min-height: 0; padding: 5px 8px; margin-bottom: 6px; }
+  .btn-say { width: 34px; height: 34px; font-size: 17px; }
+  .goal-text { font-size: 15px; }
+  .word-chip { font-size: 15px; }
+  .goal-meter { font-size: 14px; padding: 4px 8px; }
+  .coach { font-size: 15px; margin: 6px 0 2px; min-height: 20px; }
+  .program-head { height: 40px; }
+  .program { padding: 6px; margin: 2px 0 6px; min-height: 52px; }
+  .slot, .block { width: 38px; height: 38px; font-size: 22px; }
+  .palette { gap: 6px; margin-bottom: 6px; }
+  .arrow { padding: 4px 0 3px; border-radius: 14px; }
+  .arrow b { font-size: 26px; }
+  .arrow small { font-size: 13px; }
+  .actions .btn-soft { padding: 7px 10px; font-size: 14px; }
+  .btn-go { font-size: 19px; padding: 7px 12px; }
+  .btn-big { padding: 10px 18px; font-size: 17px; }
 }
 
 @media print {

@@ -19,7 +19,7 @@
 (function (LUMI) {
   'use strict';
 
-  LUMI.BUILD = 1;
+  LUMI.BUILD = 2;
   LUMI.RELEASED = '2026-12-04';
 
   /* Words she already knows from english-ldk (first grade, Uruguay). */
@@ -67,15 +67,16 @@
     { id: 'yellow', hex: '#ffd166' }
   ];
 
-  /* One accessory per finished world. */
+  /* One accessory per finished world. They stack: each one has its own
+     place on Lumi (`at`), so she can wear all of them at once. */
   LUMI.ACCESSORIES = [
-    { id: 'none',    emoji: '',   word: 'nothing',    world: 0 },
-    { id: 'bow',     emoji: '🎀', word: 'a bow',      world: 1 },
-    { id: 'flower',  emoji: '🌸', word: 'a flower',   world: 2 },
-    { id: 'phones',  emoji: '🎧', word: 'headphones', world: 3 },
-    { id: 'star',    emoji: '⭐', word: 'a star',     world: 4 },
-    { id: 'glasses', emoji: '🕶️', word: 'sunglasses', world: 5 },
-    { id: 'crown',   emoji: '👑', word: 'a crown',    world: 6 }
+    { id: 'none',     emoji: '',   word: 'nothing',    world: 0, at: null },
+    { id: 'bow',      emoji: '🎀', word: 'a bow',      world: 1, at: 'head-left' },
+    { id: 'flower',   emoji: '🌸', word: 'a flower',   world: 2, at: 'head-right' },
+    { id: 'scarf',    emoji: '🧣', word: 'a scarf',    world: 3, at: 'neck' },
+    { id: 'backpack', emoji: '🎒', word: 'a backpack', world: 4, at: 'side' },
+    { id: 'glasses',  emoji: '🕶️', word: 'sunglasses', world: 5, at: 'face' },
+    { id: 'crown',    emoji: '👑', word: 'a crown',    world: 6, at: 'top' }
   ];
 
   LUMI.WORLDS = [
