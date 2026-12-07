@@ -629,7 +629,41 @@ button:disabled { opacity: .4; cursor: default; }
 
 /* ---------------- wardrobe ---------------- */
 
-.wardrobe-robot { width: 150px; margin: 0 auto 6px; }
+/* Lumi stays in view while the lists scroll, so every change is visible. */
+.wardrobe-robot {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  width: 100%;
+  padding: 4px 0 6px;
+  background: linear-gradient(var(--bg) 85%, transparent);
+}
+.wardrobe-robot .robot { width: 150px; margin: 0 auto; }
+@media (max-height: 740px) { .wardrobe-robot .robot { width: 112px; } }
+
+.looks { display: grid; gap: 8px; margin-bottom: 20px; }
+.look-row {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 4px 2px 6px;
+  -webkit-overflow-scrolling: touch;
+}
+.look {
+  flex: 1 1 0;
+  min-width: 46px;
+  max-width: 60px;
+  border: 2px solid var(--border);
+  background: #fff;
+  border-radius: 14px;
+  padding: 4px 0 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.look.selected { border-color: var(--purple); box-shadow: 0 0 0 2px var(--purple); }
+.look-emoji { font-size: 28px; line-height: 1.1; }
+.look small { font-size: 10px; font-weight: 700; color: var(--muted); }
 #screen-wardrobe h3 { margin: 14px 0 8px; }
 .swatches, .acc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
 .swatch, .acc {

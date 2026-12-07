@@ -88,6 +88,23 @@
     ctx.closePath();
   }
 
+  /** An emoji on its own little canvas, repainted with its tint (same colors as the page). */
+  function emojiSprite(emoji, px, spec) {
+    var c = document.createElement('canvas');
+    c.width = c.height = Math.ceil(px * 1.4);
+    var g = c.getContext('2d');
+    g.font = px + 'px ' + EMOJI;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(emoji, c.width / 2, c.height / 2);
+    if (spec) {
+      var img = g.getImageData(0, 0, c.width, c.height);
+      LUMI.tint.pixels(img.data, spec);
+      g.putImageData(img, 0, 0);
+    }
+    return c;
+  }
+
   function loadImage(src) {
     return new Promise(function (resolve) {
       var img = new Image();
@@ -139,12 +156,12 @@
     LUMI.ACCESSORIES.forEach(function (a) {
       if (!a.emoji || wearing.indexOf(a.id) < 0) return;
       var p = LUMI.ACC_PLACES[a.at];
+      var look = LUMI.accLook(a, d.looks);
+      var sprite = emojiSprite((look && look.emoji) || a.emoji, Math.round(p.size * size), look && look.spec);
       ctx.save();
       ctx.translate(rx + p.x * size, ry + p.y * size);
       ctx.rotate(p.rot * Math.PI / 180);
-      ctx.font = Math.round(p.size * size) + 'px ' + EMOJI;
-      ctx.textBaseline = 'middle';
-      ctx.fillText(a.emoji, 0, 0);
+      ctx.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
       ctx.restore();
     });
 

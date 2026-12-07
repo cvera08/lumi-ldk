@@ -143,6 +143,45 @@ Object.keys(LUMI.ACC_PLACES).forEach(function (at) {
 check('a standalone Lumi carries its own mood', /xmlns=/.test(LUMI.robotSVG('#fff', 'happy')) &&
   /eyes-open,\.eyes-oops\{display:none\}/.test(LUMI.robotSVG('#fff', 'happy')));
 
+/* ---------------- accessory colors ---------------- */
+
+function near(a, b) { return a.every(function (v, i) { return Math.abs(v - b[i]) < 1e-3; }); }
+check('no tint is the identity', near(LUMI.tint.matrix(null), [1, 0, 0, 0, 1, 0, 0, 0, 1]));
+check('hue 360 is the identity', near(LUMI.tint.matrix({ hue: 360 }), [1, 0, 0, 0, 1, 0, 0, 0, 1]));
+check('grayscale makes gray', (function () {
+  var px = LUMI.tint.pixels([255, 0, 0, 255], { gray: 1 });
+  return Math.abs(px[0] - px[1]) < 1 && Math.abs(px[1] - px[2]) < 1 && px[3] === 255;
+})());
+check('hue-rotate keeps alpha and clamps', (function () {
+  var px = LUMI.tint.pixels([255, 255, 255, 7], { hue: 120, bright: 2 });
+  return px[3] === 7 && px.slice(0, 3).every(function (v) { return v >= 0 && v <= 255; });
+})());
+check('red turned 120° is mostly green', (function () {
+  var px = LUMI.tint.pixels([255, 0, 0, 255], { hue: 120 });
+  return px[1] > px[0] && px[1] > px[2];
+})());
+check('css filter string', LUMI.tint.css({ hue: 90, sat: 1.3, bright: 1.1 }) === 'hue-rotate(90deg) saturate(1.3) brightness(1.1)' &&
+  LUMI.tint.css(null) === '');
+LUMI.ACCESSORIES.forEach(function (a) {
+  if (!a.emoji) return;
+  check(a.id + ' comes in several looks', a.looks.length >= 2);
+  check(a.id + ' first look is the original', !a.looks[0].spec && !a.looks[0].emoji);
+  var ids = a.looks.map(function (l) { return l.id; });
+  check(a.id + ' look ids are unique', ids.every(function (id, i) { return ids.indexOf(id) === i; }));
+  a.looks.forEach(function (l) {
+    check(a.id + ' ' + l.id + ' has an English word', typeof l.word === 'string' && /^[a-z ]+$/.test(l.word));
+    if (l.spec && l.spec.hue) check(a.id + ' ' + l.id + ' hue is 0..359', l.spec.hue > 0 && l.spec.hue < 360);
+  });
+});
+var bow = LUMI.ACCESSORIES.filter(function (a) { return a.id === 'bow'; })[0];
+check('accLook falls back to the original', LUMI.accLook(bow, { bow: 'nope' }).id === 'pink' && LUMI.accLook(bow, null).id === 'pink');
+check('accLook finds the picked one', LUMI.accLook(bow, { bow: 'blue' }).id === 'blue');
+check('a tinted accessory carries its filter', /filter:hue-rotate/.test(LUMI.robotHTML('pink', ['bow'], '', { bow: 'blue' })));
+var glasses = LUMI.ACCESSORIES.filter(function (a) { return a.id === 'glasses'; })[0];
+check('a look can swap the emoji', /👓/.test(LUMI.robotHTML('pink', ['glasses'], '', { glasses: 'round' })));
+check('the original look has no filter', !/filter:/.test(LUMI.robotHTML('pink', ['bow', 'crown'], '', {})));
+check('glasses keep their place', glasses.at === 'face');
+
 /* ---------------- the diploma PDF ---------------- */
 
 var fakeJpeg = new Uint8Array([0xff, 0xd8, 1, 2, 3, 0xff, 0xd9]);

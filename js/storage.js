@@ -26,7 +26,7 @@
     }
   }
 
-  var DEFAULTS = { sound: true, voice: true, color: 'purple', acc: [], name: '', tipsSeen: {}, finishedOn: '' };
+  var DEFAULTS = { sound: true, voice: true, color: 'purple', acc: [], looks: {}, name: '', tipsSeen: {}, finishedOn: '' };
 
   /** `acc` used to be one id ('bow'); now it is a list. Keep only real, wearable ids. */
   function normalizeAcc(acc) {
@@ -36,12 +36,24 @@
     });
   }
 
+  /** { bow: 'purple', ... } — only looks that exist for that accessory. */
+  function normalizeLooks(looks) {
+    var out = {};
+    if (!looks || typeof looks !== 'object') return out;
+    (LUMI.ACCESSORIES || []).forEach(function (a) {
+      var id = looks[a.id];
+      if ((a.looks || []).some(function (l) { return l.id === id; })) out[a.id] = id;
+    });
+    return out;
+  }
+
   LUMI.storage = {
     getSettings: function () {
       var saved = read('settings', {}) || {};
       var out = {};
       Object.keys(DEFAULTS).forEach(function (k) { out[k] = saved[k] === undefined ? DEFAULTS[k] : saved[k]; });
       out.acc = normalizeAcc(out.acc);
+      out.looks = normalizeLooks(out.looks);
       return out;
     },
 
@@ -71,7 +83,7 @@
     reset: function () {
       write('stars', {});
       var s = this.getSettings();
-      write('settings', { sound: s.sound, voice: s.voice, color: s.color, acc: [], name: s.name, tipsSeen: {}, finishedOn: '' });
+      write('settings', { sound: s.sound, voice: s.voice, color: s.color, acc: [], looks: s.looks, name: s.name, tipsSeen: {}, finishedOn: '' });
     }
   };
 

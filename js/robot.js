@@ -63,12 +63,90 @@
     'side':       { x: 0.90, y: 0.74, size: 0.26, rot: 0 }
   };
 
+  /* ---------------- tints ----------------
+     A tint spec { gray, hue, sat, bright } is applied in that order, both as
+     a CSS filter (on the page) and as the equivalent color matrix (on the
+     diploma canvas, where ctx.filter is not available on every iPhone).
+     The matrices are the ones the Filter Effects spec gives for the CSS
+     functions, so both paths paint the same color. */
+
+  function mul(a, b) {
+    var out = [];
+    for (var r = 0; r < 3; r++) {
+      for (var c = 0; c < 3; c++) {
+        out[r * 3 + c] = a[r * 3] * b[c] + a[r * 3 + 1] * b[3 + c] + a[r * 3 + 2] * b[6 + c];
+      }
+    }
+    return out;
+  }
+
+  function saturateM(s) {
+    return [0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s,
+            0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s,
+            0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s];
+  }
+
+  function hueM(deg) {
+    var a = deg * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+    return [0.213 + cos * 0.787 - sin * 0.213, 0.715 - cos * 0.715 - sin * 0.715, 0.072 - cos * 0.072 + sin * 0.928,
+            0.213 - cos * 0.213 + sin * 0.143, 0.715 + cos * 0.285 + sin * 0.140, 0.072 - cos * 0.072 - sin * 0.283,
+            0.213 - cos * 0.213 - sin * 0.787, 0.715 - cos * 0.715 + sin * 0.715, 0.072 + cos * 0.928 + sin * 0.072];
+  }
+
+  LUMI.tint = {
+    css: function (spec) {
+      if (!spec) return '';
+      var f = [];
+      if (spec.gray) f.push('grayscale(' + spec.gray + ')');
+      if (spec.hue) f.push('hue-rotate(' + spec.hue + 'deg)');
+      if (spec.sat && spec.sat !== 1) f.push('saturate(' + spec.sat + ')');
+      if (spec.bright && spec.bright !== 1) f.push('brightness(' + spec.bright + ')');
+      return f.join(' ');
+    },
+
+    /** One 3x3 matrix for the whole spec (grayscale is saturate(1 - g)). */
+    matrix: function (spec) {
+      var m = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+      if (!spec) return m;
+      if (spec.gray) m = mul(saturateM(1 - spec.gray), m);
+      if (spec.hue) m = mul(hueM(spec.hue), m);
+      if (spec.sat && spec.sat !== 1) m = mul(saturateM(spec.sat), m);
+      var b = spec.bright || 1;
+      return m.map(function (v) { return v * b; });
+    },
+
+    /** Repaint RGBA pixels in place (alpha untouched). */
+    pixels: function (data, spec) {
+      var m = LUMI.tint.matrix(spec);
+      for (var i = 0; i < data.length; i += 4) {
+        var r = data[i], g = data[i + 1], b = data[i + 2];
+        data[i]     = Math.max(0, Math.min(255, m[0] * r + m[1] * g + m[2] * b));
+        data[i + 1] = Math.max(0, Math.min(255, m[3] * r + m[4] * g + m[5] * b));
+        data[i + 2] = Math.max(0, Math.min(255, m[6] * r + m[7] * g + m[8] * b));
+      }
+      return data;
+    }
+  };
+
+  /** The look she picked for an accessory, or its original one. */
+  LUMI.accLook = function (acc, looks) {
+    var id = looks && looks[acc.id];
+    return (acc.looks || []).filter(function (l) { return l.id === id; })[0] || (acc.looks || [])[0] || null;
+  };
+
+  /** The emoji of an accessory in a given look, as a tinted <span>. */
+  LUMI.accHTML = function (acc, look, extraClass) {
+    var emoji = (look && look.emoji) || acc.emoji;
+    var filter = LUMI.tint.css(look && look.spec);
+    return '<span class="' + (extraClass || '') + '"' + (filter ? ' style="filter:' + filter + '"' : '') + '>' + emoji + '</span>';
+  };
+
   /** A full Lumi (drawing + everything she is wearing) to drop into any container. */
-  LUMI.robotHTML = function (colorId, accIds, extraClass) {
+  LUMI.robotHTML = function (colorId, accIds, extraClass, looks) {
     var color = LUMI.COLORS.filter(function (c) { return c.id === colorId; })[0] || LUMI.COLORS[0];
     var wearing = [].concat(accIds || []);
     var extras = LUMI.ACCESSORIES.filter(function (a) { return a.emoji && wearing.indexOf(a.id) >= 0; })
-      .map(function (a) { return '<span class="robot-acc at-' + a.at + '">' + a.emoji + '</span>'; })
+      .map(function (a) { return LUMI.accHTML(a, LUMI.accLook(a, looks), 'robot-acc at-' + a.at); })
       .join('');
     return '<div class="robot ' + (extraClass || '') + '">' + LUMI.robotSVG(color.hex) + extras + '</div>';
   };

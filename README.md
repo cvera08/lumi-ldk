@@ -51,7 +51,8 @@ Same brief as memory-ldk: **maximum engagement, minimum distraction.**
 - **Help that still teaches.** 💡 shows the path as numbered dots; she still has
   to turn dots into arrows and count them.
 - **A natural stopping point.** Each world ends with a reward for Lumi
-  (a bow, a flower, a scarf, a backpack, sunglasses, a crown — they stack, so she can wear them all at once) and a gentle
+  (a bow, a flower, a scarf, a backpack, sunglasses, a crown — they stack, so she can wear them all at once, and
+  each comes in several colors she picks in *Dress up*, all English color words) and a gentle
   "Time for a little rest? 🔋". Rewards are cosmetic only.
 - **A diploma at the end** — *Super Programmer 2026*, with her name (long names
   shrink to fit) and the day she finished. A home-screen web app on iPhone
@@ -85,6 +86,7 @@ js/robot.js       Lumi, as hand-written SVG (moods are CSS classes)
 js/audio.js       speechSynthesis + WebAudio blips, no files
 js/storage.js     localStorage wrapper (stars and settings, on the device only)
 js/confetti.js    emoji confetti and sparkles
+js/diploma.js     the diploma as a PDF or picture for the share sheet
 js/ui.js          the only file that touches the DOM
 js/main.js        entry point
 

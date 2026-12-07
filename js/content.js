@@ -19,7 +19,7 @@
 (function (LUMI) {
   'use strict';
 
-  LUMI.BUILD = 3;
+  LUMI.BUILD = 4;
   LUMI.RELEASED = '2026-12-07';
 
   /* Words she already knows from english-ldk (first grade, Uruguay). */
@@ -78,6 +78,36 @@
     { id: 'glasses',  emoji: '🕶️', word: 'sunglasses', world: 5, at: 'face' },
     { id: 'crown',    emoji: '👑', word: 'a crown',    world: 6, at: 'top' }
   ];
+
+  /*
+   * Every accessory comes in several looks (all English color words).
+   * An emoji cannot be repainted, so a look is a tint: a filter that turns
+   * its hue (the same math as CSS hue-rotate, see LUMI.tint in robot.js),
+   * or, for the glasses, a different emoji. The first look is the original.
+   */
+  var HUES = { red: 0, orange: 30, yellow: 58, green: 130, blue: 210, purple: 275, pink: 330 };
+  var TWEAKS = { red: { sat: 1.7 }, orange: { sat: 1.9, bright: 1.05 }, yellow: { sat: 1.7, bright: 1.3 },
+    green: { sat: 1.1 }, blue: { sat: 1.15 } };
+
+  function colors(base, names) {
+    return names.map(function (n, i) {
+      if (i === 0) return { id: n, word: n, spec: null };
+      if (n === 'white') return { id: n, word: n, spec: { gray: 1, bright: 1.3 } };
+      if (n === 'silver') return { id: n, word: n, spec: { gray: 1, bright: 1.12 } };
+      var t = TWEAKS[n] || {};
+      return { id: n, word: n, spec: { hue: (HUES[n] - base + 360) % 360, sat: t.sat || 1, bright: t.bright || 1 } };
+    });
+  }
+
+  var LOOKS = {
+    bow:      colors(345, ['pink', 'red', 'purple', 'blue', 'green', 'yellow']),
+    flower:   colors(335, ['pink', 'white', 'purple', 'blue', 'yellow', 'orange']),
+    scarf:    colors(0,   ['red', 'pink', 'purple', 'blue', 'green', 'yellow']),
+    backpack: colors(0,   ['red', 'pink', 'purple', 'blue', 'green', 'orange']),
+    glasses:  [{ id: 'black', word: 'sunglasses', spec: null }, { id: 'round', word: 'round glasses', emoji: '👓', spec: null }],
+    crown:    colors(45,  ['gold', 'silver', 'pink', 'blue'])
+  };
+  LUMI.ACCESSORIES.forEach(function (a) { a.looks = LOOKS[a.id] || []; });
 
   LUMI.WORLDS = [
     {

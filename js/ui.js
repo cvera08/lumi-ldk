@@ -45,7 +45,7 @@
     return LUMI.WORLDS[wi].levels.reduce(function (sum, l) { return sum + starsOf(l); }, 0);
   }
 
-  function robot(extra) { return LUMI.robotHTML(S.settings.color, S.settings.acc, extra); }
+  function robot(extra) { return LUMI.robotHTML(S.settings.color, S.settings.acc, extra, S.settings.looks); }
 
   /* ---------------- screens ---------------- */
 
@@ -685,8 +685,9 @@
       var on = a.id === 'none' ? !wearing.length : wearing.indexOf(a.id) >= 0;
       var b = document.createElement('button');
       b.className = 'acc' + (on ? ' selected' : '') + (open ? '' : ' locked');
-      b.innerHTML = (on ? '<span class="acc-check">✓</span>' : '') +
-        '<span class="acc-emoji">' + (open ? (a.emoji || '🚫') : '🔒') + '</span><span>' +
+      var icon = !open ? '<span class="acc-emoji">🔒</span>' :
+        a.emoji ? LUMI.accHTML(a, LUMI.accLook(a, S.settings.looks), 'acc-emoji') : '<span class="acc-emoji">🚫</span>';
+      b.innerHTML = (on ? '<span class="acc-check">✓</span>' : '') + icon + '<span>' +
         (open ? a.word : 'World ' + a.world) + '</span>';
       b.addEventListener('click', function () {
         if (!open) { A.nope(); A.speak('Finish world ' + LUMI.numberWord(a.world) + '!'); return; }
@@ -700,6 +701,39 @@
         renderWardrobe();
       });
       al.appendChild(b);
+    });
+    renderLooks();
+  }
+
+  /* One row per thing she is wearing: every color it comes in, drawn as the
+     thing itself in that color. Tapping one says the color in English. */
+  function renderLooks() {
+    var box = $('looksList');
+    box.innerHTML = '';
+    var worn = LUMI.ACCESSORIES.filter(function (a) {
+      return S.settings.acc.indexOf(a.id) >= 0 && a.looks && a.looks.length > 1;
+    });
+    $('looksTitle').classList.toggle('hidden', !worn.length);
+    worn.forEach(function (a) {
+      var current = LUMI.accLook(a, S.settings.looks);
+      var row = document.createElement('div');
+      row.className = 'look-row';
+      a.looks.forEach(function (look) {
+        var b = document.createElement('button');
+        b.className = 'look' + (look === current ? ' selected' : '');
+        b.setAttribute('aria-label', look.word);
+        b.innerHTML = LUMI.accHTML(a, look, 'look-emoji') + '<small>' + look.id + '</small>';
+        b.addEventListener('click', function () {
+          var looks = {};
+          Object.keys(S.settings.looks).forEach(function (k) { looks[k] = S.settings.looks[k]; });
+          looks[a.id] = look.id;
+          S.settings = ST.saveSettings({ looks: looks });
+          A.tap(); A.speak(look.word);
+          renderWardrobe();
+        });
+        row.appendChild(b);
+      });
+      box.appendChild(row);
     });
   }
 
@@ -718,6 +752,7 @@
       name: (S.settings.name || '').trim(),
       colorHex: color.hex,
       acc: S.settings.acc,
+      looks: S.settings.looks,
       stars: LUMI.WORLDS.reduce(function (sum, w, i) { return sum + worldStars(i); }, 0),
       maxStars: LUMI.WORLDS.reduce(function (sum, w) { return sum + w.levels.length * 3; }, 0),
       date: finishedOn()
@@ -761,7 +796,7 @@
 
   function renderDiploma() {
     var d = diplomaData();
-    $('diplomaRobot').innerHTML = LUMI.robotHTML(S.settings.color, S.settings.acc.concat('crown'), 'big happy');
+    $('diplomaRobot').innerHTML = LUMI.robotHTML(S.settings.color, S.settings.acc.concat('crown'), 'big happy', S.settings.looks);
     $('diplomaName').value = S.settings.name || '';
     $('diplomaTotal').textContent = '⭐ ' + d.stars + ' stars of ' + d.maxStars;
     $('diplomaDate').textContent = d.date;
