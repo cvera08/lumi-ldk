@@ -63,6 +63,7 @@
       S.world ? S.world.icon + ' ' + S.world.name : '🤖 Lumi';
     document.body.dataset.theme = (name === 'play' || name === 'world') && S.world ? S.world.theme : 'home';
     window.scrollTo(0, 0);
+    applyPendingUpdate();
   }
 
   function goBack() {
@@ -566,6 +567,7 @@
     var stars = E.stars(level, world, S.tries, S.program.length);
     ST.saveStars(level.id, stars);
     var nowDone = worldDone(world.index);
+    if (allDone() && !wasAll) finishedOn();
 
     mood('happy');
     A.win();
@@ -703,13 +705,114 @@
 
   /* ---------------- diploma ---------------- */
 
+  /* The diploma keeps the day she finished, not the day it is opened. */
+  function finishedOn() {
+    if (!S.settings.finishedOn) S.settings = ST.saveSettings({ finishedOn: new Date().toISOString().slice(0, 10) });
+    var p = S.settings.finishedOn.split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function diplomaData() {
+    var color = LUMI.COLORS.filter(function (c) { return c.id === S.settings.color; })[0] || LUMI.COLORS[0];
+    return {
+      name: (S.settings.name || '').trim(),
+      colorHex: color.hex,
+      acc: S.settings.acc,
+      stars: LUMI.WORLDS.reduce(function (sum, w, i) { return sum + worldStars(i); }, 0),
+      maxStars: LUMI.WORLDS.reduce(function (sum, w) { return sum + w.levels.length * 3; }, 0),
+      date: finishedOn()
+    };
+  }
+
+  /* Long names shrink instead of being cut off. */
+  var measureCtx = null;
+  function fitName() {
+    var input = $('diplomaName');
+    var text = input.value || input.placeholder;
+    measureCtx = measureCtx || document.createElement('canvas').getContext('2d');
+    measureCtx.font = '800 28px ' + getComputedStyle(input).fontFamily;
+    var room = input.clientWidth - 12;
+    var size = Math.floor(28 * room / Math.max(1, measureCtx.measureText(text).width));
+    input.style.fontSize = Math.max(14, Math.min(28, size)) + 'px';
+  }
+
+  /* The picture is drawn ahead of time, so the tap can open the share sheet at once. */
+  var diplomaCanvas = null, diplomaTimer = null;
+  function prepareDiplomaFile() {
+    diplomaCanvas = null;
+    clearTimeout(diplomaTimer);
+    diplomaTimer = setTimeout(function () {
+      LUMI.diploma.draw(diplomaData()).then(function (c) { diplomaCanvas = c; });
+    }, 300);
+  }
+
+  function saveDiploma(kind) {
+    A.tap();
+    if (!diplomaCanvas) { $('diplomaStatus').textContent = 'One moment… ⏳'; prepareDiplomaFile(); return; }
+    var file;
+    try { file = LUMI.diploma.toFile(diplomaCanvas, kind, S.settings.name); } catch (e) {
+      $('diplomaStatus').textContent = 'Oops! Try again.'; return;
+    }
+    $('diplomaStatus').textContent = '';
+    LUMI.diploma.share(file).then(function (how) {
+      if (how === 'downloaded') $('diplomaStatus').textContent = 'Saved: ' + file.name + ' ✓';
+    });
+  }
+
   function renderDiploma() {
+    var d = diplomaData();
     $('diplomaRobot').innerHTML = LUMI.robotHTML(S.settings.color, S.settings.acc.concat('crown'), 'big happy');
     $('diplomaName').value = S.settings.name || '';
-    var total = LUMI.WORLDS.reduce(function (sum, w, i) { return sum + worldStars(i); }, 0);
-    var max = LUMI.WORLDS.reduce(function (sum, w) { return sum + w.levels.length * 3; }, 0);
-    $('diplomaTotal').textContent = '⭐ ' + total + ' stars of ' + max;
-    $('diplomaDate').textContent = new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+    $('diplomaTotal').textContent = '⭐ ' + d.stars + ' stars of ' + d.maxStars;
+    $('diplomaDate').textContent = d.date;
+    $('diplomaStatus').textContent = '';
+    requestAnimationFrame(fitName);
+    prepareDiplomaFile();
+  }
+
+  /* ---------------- updates ----------------
+     A home-screen app has no reload button, so the game looks for a newer
+     build itself: when it opens and whenever it comes back to the front.
+     It never reloads in the middle of a level. */
+
+  var pendingBuild = 0;
+
+  function latestBuild() {
+    return fetch(window.location.pathname + '?check=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (html) {
+        var m = html.match(/content\.js\?v=(\d+)/);
+        return m ? Number(m[1]) : 0;
+      });
+  }
+
+  function reloadInto(build, manual) {
+    var key = 'ldk.lumi.reloadedFor';
+    try {
+      if (!manual && window.sessionStorage.getItem(key) === String(build)) return false;
+      window.sessionStorage.setItem(key, String(build));
+    } catch (e) { /* private mode: reload anyway */ }
+    window.location.replace(window.location.pathname + '?v=' + build + (UNLOCK_ALL ? '&all' : ''));
+    return true;
+  }
+
+  function applyPendingUpdate() {
+    if (pendingBuild > LUMI.BUILD && S.screen !== 'play') reloadInto(pendingBuild, false);
+  }
+
+  function checkForUpdate(manual) {
+    if (manual) $('updateStatus').textContent = 'Buscando…';
+    latestBuild().then(function (build) {
+      if (build > LUMI.BUILD) {
+        pendingBuild = build;
+        if (manual) { $('updateStatus').textContent = 'Actualizando a la versión ' + build + '…'; reloadInto(build, true); }
+        else applyPendingUpdate();
+      } else if (manual) {
+        $('updateStatus').textContent = '✓ Ya tenés la última versión (' + LUMI.BUILD + ')';
+      }
+    }, function () {
+      if (manual) $('updateStatus').textContent = 'Sin internet ahora. Probá más tarde.';
+    });
   }
 
   /* ---------------- settings ---------------- */
@@ -749,8 +852,17 @@
 
     $('btnWardrobe').addEventListener('click', function () { A.tap(); renderWardrobe(); show('wardrobe'); A.speak('Dress up Lumi!'); });
     $('btnDiploma').addEventListener('click', function () { A.tap(); renderDiploma(); show('diploma'); A.speak('Congratulations!'); });
-    $('diplomaName').addEventListener('input', function () { S.settings = ST.saveSettings({ name: this.value }); });
-    $('btnPrint').addEventListener('click', function () { window.print(); });
+    $('diplomaName').addEventListener('input', function () {
+      S.settings = ST.saveSettings({ name: this.value });
+      fitName();
+      prepareDiplomaFile();
+    });
+    $('btnPdf').addEventListener('click', function () { saveDiploma('pdf'); });
+    $('btnPng').addEventListener('click', function () { saveDiploma('png'); });
+    $('btnUpdate').addEventListener('click', function () { A.tap(); checkForUpdate(true); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') checkForUpdate(false);
+    });
 
     var resetArmed = false;
     $('btnReset').addEventListener('click', function () {
@@ -816,6 +928,7 @@
 
     renderHome();
     show('home');
+    checkForUpdate(false);
   }
 
   LUMI.ui = { init: init };

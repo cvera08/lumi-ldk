@@ -26,7 +26,7 @@
     }
   }
 
-  var DEFAULTS = { sound: true, voice: true, color: 'purple', acc: [], name: '', tipsSeen: {} };
+  var DEFAULTS = { sound: true, voice: true, color: 'purple', acc: [], name: '', tipsSeen: {}, finishedOn: '' };
 
   /** `acc` used to be one id ('bow'); now it is a list. Keep only real, wearable ids. */
   function normalizeAcc(acc) {
@@ -71,7 +71,7 @@
     reset: function () {
       write('stars', {});
       var s = this.getSettings();
-      write('settings', { sound: s.sound, voice: s.voice, color: s.color, acc: [], name: s.name, tipsSeen: {} });
+      write('settings', { sound: s.sound, voice: s.voice, color: s.color, acc: [], name: s.name, tipsSeen: {}, finishedOn: '' });
     }
   };
 

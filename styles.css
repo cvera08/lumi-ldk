@@ -683,7 +683,7 @@ button:disabled { opacity: .4; cursor: default; }
   text-align: center;
   border: none;
   border-bottom: 3px dashed var(--lilac);
-  width: 80%;
+  width: 100%;
   color: var(--purple);
   background: transparent;
   outline: none;
@@ -691,7 +691,11 @@ button:disabled { opacity: .4; cursor: default; }
   -webkit-user-select: text;
 }
 .diploma-name::placeholder { color: #d6c8ea; }
-.diploma-title { font-size: 20px; font-weight: 800; color: var(--purple); }
+.diploma-title { font-size: clamp(15px, 5vw, 20px); font-weight: 800; color: var(--purple); white-space: nowrap; }
+.diploma-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.grownup-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.grownup-actions .btn-soft { font-size: 14px; padding: 8px 12px; }
+.update-status { font-size: 13px; }
 .diploma-total { font-weight: 700; }
 
 /* ---------------- confetti ---------------- */

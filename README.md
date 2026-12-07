@@ -53,7 +53,11 @@ Same brief as memory-ldk: **maximum engagement, minimum distraction.**
 - **A natural stopping point.** Each world ends with a reward for Lumi
   (a bow, a flower, a scarf, a backpack, sunglasses, a crown — they stack, so she can wear them all at once) and a gentle
   "Time for a little rest? 🔋". Rewards are cosmetic only.
-- **A diploma at the end** — *Super Programmer 2026*, printable, with her name.
+- **A diploma at the end** — *Super Programmer 2026*, with her name (long names
+  shrink to fit) and the day she finished. A home-screen web app on iPhone
+  cannot print, so the diploma is drawn on a canvas and handed to the share
+  sheet as a PDF or a picture (Save to Files, AirDrop, a printer app). The
+  one-page PDF is written by hand in `js/diploma.js`: no library, works offline.
 
 ## Running it locally
 
@@ -119,6 +123,14 @@ order, every element id the code uses, the `?v=` cache stamp matches `BUILD`).
 Like english-ldk: bump `BUILD` in `js/content.js` and every `?v=` in
 `index.html` to the same number (the tests fail if they disagree), run the
 tests, play it once in a real phone browser, push.
+
+**Updates reach the phone by themselves.** A home-screen app has no reload
+button, so every time the game opens (or comes back to the front) it fetches
+`index.html` with `no-store`, reads the build number from the `?v=` stamp, and
+if it is newer it reloads into it — never in the middle of a level, and at most
+once per build per session, so a stale CDN can never cause a reload loop.
+*Para grandes → Buscar actualización* does the same on demand. Progress lives
+in `localStorage` under the same keys in every build, so updates never touch it.
 
 ## Privacy
 

@@ -19,7 +19,7 @@ function check(name, cond, detail) {
 var sandbox = { console: console };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-['js/content.js', 'js/engine.js', 'js/robot.js'].forEach(function (f) {
+['js/content.js', 'js/engine.js', 'js/robot.js', 'js/diploma.js'].forEach(function (f) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), sandbox, { filename: f });
 });
 var LUMI = sandbox.LUMI;
@@ -133,6 +133,34 @@ check('every accessory has its own place, so they stack', places.every(function 
 var both = LUMI.robotHTML('pink', ['bow', 'flower', 'nope'], '');
 check('Lumi can wear two things at once', /at-head-left/.test(both) && /at-head-right/.test(both) && (both.match(/robot-acc/g) || []).length === 2);
 check('robotHTML still takes a single id', /at-top/.test(LUMI.robotHTML('pink', 'crown', '')));
+check('the diploma picture knows where every accessory goes', LUMI.ACCESSORIES.every(function (a) {
+  return !a.at || !!LUMI.ACC_PLACES[a.at];
+}));
+var css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
+Object.keys(LUMI.ACC_PLACES).forEach(function (at) {
+  check('styles.css places .at-' + at, css.indexOf('.at-' + at) >= 0);
+});
+check('a standalone Lumi carries its own mood', /xmlns=/.test(LUMI.robotSVG('#fff', 'happy')) &&
+  /eyes-open,\.eyes-oops\{display:none\}/.test(LUMI.robotSVG('#fff', 'happy')));
+
+/* ---------------- the diploma PDF ---------------- */
+
+var fakeJpeg = new Uint8Array([0xff, 0xd8, 1, 2, 3, 0xff, 0xd9]);
+var pdf = LUMI.diploma.pdfFromJPEG(fakeJpeg, 1240, 1754);
+var pdfText = Buffer.from(pdf).toString('latin1');
+check('pdf starts with a header', pdfText.indexOf('%PDF-1.4') === 0);
+check('pdf ends with %%EOF', /%%EOF\n$/.test(pdfText));
+check('pdf embeds the jpeg bytes', pdfText.indexOf(Buffer.from(fakeJpeg).toString('latin1')) > 0);
+var startxref = Number(pdfText.match(/startxref\n(\d+)/)[1]);
+check('startxref points at the xref table', pdfText.substr(startxref, 4) === 'xref');
+var xrefRows = pdfText.slice(startxref).split('\n').slice(3, 8);
+xrefRows.forEach(function (row, i) {
+  var at = Number(row.slice(0, 10));
+  check('xref offset of object ' + (i + 1) + ' is right', pdfText.substr(at, (i + 1 + ' 0 obj').length) === (i + 1) + ' 0 obj', row);
+});
+check('pdf image length matches', pdfText.indexOf('/Length ' + fakeJpeg.length + ' ') > 0);
+check('diploma file name uses the name', LUMI.diploma.fileName('Liz Sophia Vera', 'pdf') === 'Lumi-diploma-Liz-Sophia-Vera.pdf');
+check('diploma file name without a name', LUMI.diploma.fileName('', 'png') === 'Lumi-diploma.png');
 check('one accessory per world', W.every(function (w, i) {
   return LUMI.ACCESSORIES.some(function (a) { return a.world === i + 1; });
 }));
@@ -152,7 +180,7 @@ refs.forEach(function (ref) {
 
 var order = refs.filter(function (r) { return /^js\//.test(r.file); }).map(function (r) { return r.file; });
 check('content loads before engine', order.indexOf('js/content.js') < order.indexOf('js/engine.js'));
-check('ui loads after everything it uses', ['js/engine.js', 'js/robot.js', 'js/audio.js', 'js/storage.js', 'js/confetti.js']
+check('ui loads after everything it uses', ['js/engine.js', 'js/robot.js', 'js/audio.js', 'js/storage.js', 'js/confetti.js', 'js/diploma.js']
   .every(function (f) { return order.indexOf(f) >= 0 && order.indexOf(f) < order.indexOf('js/ui.js'); }));
 check('main loads last', order[order.length - 1] === 'js/main.js');
 

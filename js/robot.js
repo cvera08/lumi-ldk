@@ -7,10 +7,17 @@
 (function (LUMI) {
   'use strict';
 
-  LUMI.robotSVG = function (hex) {
+  /*
+   * `standaloneMood` is for drawing Lumi outside the page (the diploma
+   * picture): there is no stylesheet there, so the mood goes inside the SVG.
+   */
+  LUMI.robotSVG = function (hex, standaloneMood) {
     var body = hex || '#b388ff';
+    var inlineStyle = standaloneMood === 'happy' ? '<style>.eyes-open,.eyes-oops{display:none}</style>' :
+      standaloneMood ? '<style>.eyes-happy,.eyes-oops{display:none}</style>' : '';
     return '' +
-      '<svg class="robot-svg" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<svg xmlns="http://www.w3.org/2000/svg" class="robot-svg" viewBox="0 0 100 100" width="400" height="400" aria-hidden="true">' +
+        inlineStyle +
         '<line x1="50" y1="9" x2="50" y2="22" stroke="#7a6a9a" stroke-width="4" stroke-linecap="round"/>' +
         '<path class="antenna" d="M50 13 C44 7 41 2 46 0 C48 -1 50 1 50 3 C50 1 52 -1 54 0 C59 2 56 7 50 13Z" fill="#ff6fb5"/>' +
         '<rect x="30" y="73" width="40" height="13" rx="6" fill="' + body + '"/>' +
@@ -40,6 +47,20 @@
         '<circle cx="28" cy="60" r="4.5" fill="#ff9fcf" opacity=".75"/>' +
         '<circle cx="72" cy="60" r="4.5" fill="#ff9fcf" opacity=".75"/>' +
       '</svg>';
+  };
+
+  /*
+   * Where each accessory sits, as a share of Lumi's width: x, y, size, tilt.
+   * styles.css (.at-*) places them the same way on the page; the diploma
+   * picture reads this table.
+   */
+  LUMI.ACC_PLACES = {
+    'head-left':  { x: 0.17, y: 0.22, size: 0.26, rot: -22 },
+    'head-right': { x: 0.83, y: 0.22, size: 0.26, rot: 20 },
+    'top':        { x: 0.50, y: 0.09, size: 0.30, rot: 0 },
+    'face':       { x: 0.50, y: 0.44, size: 0.44, rot: 0 },
+    'neck':       { x: 0.50, y: 0.79, size: 0.30, rot: 0 },
+    'side':       { x: 0.90, y: 0.74, size: 0.26, rot: 0 }
   };
 
   /** A full Lumi (drawing + everything she is wearing) to drop into any container. */

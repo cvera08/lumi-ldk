@@ -19,8 +19,8 @@
 (function (LUMI) {
   'use strict';
 
-  LUMI.BUILD = 2;
-  LUMI.RELEASED = '2026-12-04';
+  LUMI.BUILD = 3;
+  LUMI.RELEASED = '2026-12-07';
 
   /* Words she already knows from english-ldk (first grade, Uruguay). */
   LUMI.WORDS = {
@@ -154,7 +154,7 @@
           items: { x: 'dog', y: 'cat', z: 'fish' }, find: ['fish', 'cat'], solution: 'DDRRRRRUU', max: 5 },
         { rows: ['x...y.', '......', '..S...', '......', 'z...w.'],
           items: { x: 'apple', y: 'banana', z: 'pear', w: 'orange' }, find: ['banana', 'pear', 'apple'],
-          solution: 'UURRDDDDLLLLUUUU', max: 6 }
+          solution: 'UURRDDDDLLLLUUUU', max: 8 }
       ]
     },
     {

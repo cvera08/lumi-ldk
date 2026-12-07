@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lumi">
 
-<link rel="stylesheet" href="styles.css?v=2">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 
@@ -55,7 +55,12 @@
         Practica concentración (planificar antes de probar), lógica, sumas, memoria e inglés.
         Todo el juego está en inglés a propósito, con el vocabulario de primero. 🔊 lee todo en voz alta.</p>
       <p>Las ⭐ son: ganar · ganar en 1 o 2 intentos · usar un programa cortito. No hay tiempo, ni vidas, ni castigos.</p>
-      <p class="muted">Todo se guarda en este dispositivo. Build <span id="buildNo"></span>.</p>
+      <p class="muted">Todo se guarda en este dispositivo, y las actualizaciones no lo borran. Versión <span id="buildNo"></span>.</p>
+      <p class="muted">El juego busca actualizaciones solo cada vez que se abre.</p>
+      <div class="grownup-actions">
+        <button class="btn-soft" id="btnUpdate">🔄 Buscar actualización</button>
+        <span class="update-status" id="updateStatus"></span>
+      </div>
       <button class="btn-danger" id="btnReset">Borrar el progreso</button>
     </details>
   </section>
@@ -142,7 +147,11 @@
       <p class="diploma-total" id="diplomaTotal"></p>
       <p class="muted" id="diplomaDate"></p>
     </div>
-    <div class="center"><button class="btn-soft" id="btnPrint">🖨️ Print</button></div>
+    <div class="diploma-actions">
+      <button class="btn-soft" id="btnPdf">📄 Save PDF</button>
+      <button class="btn-soft" id="btnPng">🖼️ Save picture</button>
+    </div>
+    <p class="muted center" id="diplomaStatus"></p>
   </section>
 
 </div>
@@ -162,13 +171,14 @@
   </div>
 </div>
 
-<script src="js/content.js?v=2"></script>
-<script src="js/engine.js?v=2"></script>
-<script src="js/robot.js?v=2"></script>
-<script src="js/audio.js?v=2"></script>
-<script src="js/storage.js?v=2"></script>
-<script src="js/confetti.js?v=2"></script>
-<script src="js/ui.js?v=2"></script>
-<script src="js/main.js?v=2"></script>
+<script src="js/content.js?v=3"></script>
+<script src="js/engine.js?v=3"></script>
+<script src="js/robot.js?v=3"></script>
+<script src="js/audio.js?v=3"></script>
+<script src="js/storage.js?v=3"></script>
+<script src="js/confetti.js?v=3"></script>
+<script src="js/diploma.js?v=3"></script>
+<script src="js/ui.js?v=3"></script>
+<script src="js/main.js?v=3"></script>
 </body>
 </html>
