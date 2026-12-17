@@ -39,8 +39,10 @@
     window.speechSynthesis.speak(u);
   }
 
-  /* iOS only lets speech start from inside a real tap: open the gate early. */
+  /* Runs on every tap. iOS only lets sound start from inside a real tap, and it
+     can stop the blips later too (locked screen, a call, another app). */
   function unlock() {
+    wake(true);
     if (unlocked) return;
     unlocked = true;
     if (speechOK) {
@@ -48,20 +50,39 @@
       primer.volume = 0;
       window.speechSynthesis.speak(primer);
     }
-    var ac = context();
-    if (ac && ac.state === 'suspended') ac.resume();
   }
 
   /* ---------------- blips ---------------- */
 
   var ctx = null;
+  var wasAway = false;
+
+  /* Back from the background, iOS can leave a context that never sounds again.
+     The next tap starts a fresh one. */
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') wasAway = true;
+  });
 
   function context() {
-    if (ctx) return ctx;
+    if (ctx && ctx.state !== 'closed') return ctx;
     var Ctor = window.AudioContext || window.webkitAudioContext;
     if (!Ctor) return null;
     try { ctx = new Ctor(); } catch (e) { ctx = null; }
     return ctx;
+  }
+
+  /* Any state but "running" is silent. iOS adds its own: "interrupted". */
+  function wake(fromTap) {
+    if (fromTap && wasAway) {
+      wasAway = false;
+      if (ctx) {
+        try { Promise.resolve(ctx.close()).catch(function () {}); } catch (e) { /* already closed */ }
+        ctx = null;
+      }
+    }
+    var ac = context();
+    if (!ac || ac.state === 'running') return Promise.resolve();
+    try { return Promise.resolve(ac.resume()).catch(function () {}); } catch (e) { return Promise.resolve(); }
   }
 
   function tone(freq, start, duration, type, gain) {
@@ -85,8 +106,14 @@
     if (!settings.sound) return;
     var ac = context();
     if (!ac) return;
-    if (ac.state === 'suspended') ac.resume();
-    notes.forEach(function (n) { tone(n[0], n[1], n[2], n[3], n[4]); });
+    function blip() { notes.forEach(function (n) { tone(n[0], n[1], n[2], n[3], n[4]); }); }
+    if (ac.state === 'running') { blip(); return; }
+    /* Wait for the sound to come back, and drop the blip if it is already late:
+       otherwise they pile up and all play at once. */
+    var asked = Date.now();
+    wake().then(function () {
+      if (settings.sound && ctx && ctx.state === 'running' && Date.now() - asked < 400) blip();
+    });
   }
 
   /* Each step climbs a pentatonic scale, so a long program sounds like a tune. */
