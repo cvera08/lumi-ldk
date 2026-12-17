@@ -223,6 +223,19 @@ check('ui loads after everything it uses', ['js/engine.js', 'js/robot.js', 'js/a
   .every(function (f) { return order.indexOf(f) >= 0 && order.indexOf(f) < order.indexOf('js/ui.js'); }));
 check('main loads last', order[order.length - 1] === 'js/main.js');
 
+/* ---------------- offline copy ---------------- */
+
+var sw = { location: { search: '?v=' + LUMI.BUILD }, addEventListener: function () {} };
+sw.self = sw;
+vm.createContext(sw);
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), sw, { filename: 'sw.js' });
+var saved = sw.filesIn(html);
+check('offline copy has every file of the page', saved.length === refs.length && refs.every(function (r) {
+  return saved.indexOf(r.file + (r.v ? '?v=' + r.v : '')) >= 0;
+}), saved.join(' '));
+check('offline copy is of this build', sw.CACHE === 'lumi-ldk-' + LUMI.BUILD);
+check('offline loads before ui', order.indexOf('js/offline.js') >= 0 && order.indexOf('js/offline.js') < order.indexOf('js/ui.js'));
+
 var used = {};
 ui.replace(/\$\('([\w-]+)'\)/g, function (_, id) { used[id] = true; });
 Object.keys(used).forEach(function (id) {

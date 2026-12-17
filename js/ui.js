@@ -839,9 +839,17 @@
     if (manual) $('updateStatus').textContent = 'Buscando…';
     latestBuild().then(function (build) {
       if (build > LUMI.BUILD) {
-        pendingBuild = build;
-        if (manual) { $('updateStatus').textContent = 'Actualizando a la versión ' + build + '…'; reloadInto(build, true); }
-        else applyPendingUpdate();
+        if (manual) $('updateStatus').textContent = 'Actualizando a la versión ' + build + '…';
+        /* Download it completely first. If that fails, the saved copy stays. */
+        LUMI.offline.save(build).then(function (saved) {
+          if (!saved && LUMI.offline.active()) {
+            if (manual) $('updateStatus').textContent = 'No se pudo bajar. Probá más tarde.';
+            return;
+          }
+          pendingBuild = build;
+          if (manual) reloadInto(build, true);
+          else applyPendingUpdate();
+        });
       } else if (manual) {
         $('updateStatus').textContent = '✓ Ya tenés la última versión (' + LUMI.BUILD + ')';
       }
@@ -964,6 +972,9 @@
     renderHome();
     show('home');
     checkForUpdate(false);
+    LUMI.offline.save(LUMI.BUILD).then(function (saved) {
+      $('offlineStatus').textContent = saved ? '✈️ Lista para jugar sin internet ✓' : '✈️ Todavía no está lista para jugar sin internet. Abrila de nuevo con wifi.';
+    });
   }
 
   LUMI.ui = { init: init };

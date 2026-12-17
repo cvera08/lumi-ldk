@@ -19,7 +19,7 @@
 (function (LUMI) {
   'use strict';
 
-  LUMI.BUILD = 5;
+  LUMI.BUILD = 6;
   LUMI.RELEASED = '2026-12-17';
 
   /* Words she already knows from english-ldk (first grade, Uruguay). */

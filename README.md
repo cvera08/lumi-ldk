@@ -87,8 +87,10 @@ js/audio.js       speechSynthesis + WebAudio blips, no files
 js/storage.js     localStorage wrapper (stars and settings, on the device only)
 js/confetti.js    emoji confetti and sparkles
 js/diploma.js     the diploma as a PDF or picture for the share sheet
+js/offline.js     saves the game on the device, through sw.js
 js/ui.js          the only file that touches the DOM
 js/main.js        entry point
+sw.js             the offline copy: one complete cache per build
 
 tests/check.js    node tests/check.js
 ```
@@ -133,6 +135,13 @@ if it is newer it reloads into it — never in the middle of a level, and at mos
 once per build per session, so a stale CDN can never cause a reload loop.
 *Para grandes → Buscar actualización* does the same on demand. Progress lives
 in `localStorage` under the same keys in every build, so updates never touch it.
+
+**It plays without internet.** The first visit saves the whole game through
+`sw.js`; from then on it always opens from that copy. *Para grandes* says when
+it is ready. A new build is downloaded completely before it takes over, so a
+weak signal can never leave half an update. On iPhone, open it once from the
+home-screen icon while online. The worker is off on `localhost` so edits show up
+right away; use `http://127.0.0.1:8000` to try it.
 
 ## Privacy
 
